@@ -2,7 +2,7 @@
 %{!?python_ver: %define python_ver %(%{__python} -c "import sys ; print sys.version[:3]")}
 
 Name: tuna
-Version: 0.13.3
+Version: 0.14
 Release: 1%{?dist}
 License: GPLv2
 Summary: Application tuning GUI & command line utility
@@ -12,8 +12,8 @@ URL: http://userweb.kernel.org/~acme/tuna/
 BuildArch: noarch
 BuildRequires: python-devel, gettext, desktop-file-utils
 Requires: python-ethtool
-Requires: python-linux-procfs >= 0.4.5
-Requires: python-schedutils >= 0.2
+Requires: python-linux-procfs >= 0.6
+Requires: python-schedutils >= 0.6
 # This really should be a Suggests...
 # Requires: python-inet_diag
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
