@@ -13,18 +13,20 @@ from tuna import tuna, gui
 
 class irq_druid:
 
-	def __init__(self, irqs, ps, irq, wtree):
+	def __init__(self, irqs, ps, irq, gladefile):
 		self.irqs = irqs
 		self.ps = ps
 		self.irq = irq
-		self.wtree = wtree
+		self.tuna_glade = gladefile
+		self.wtree = gtk.Builder()
+		self.wtree.add_objects_from_file(self.tuna_glade, ("set_irq_attributes","adjustment1"))
 		self.dialog = self.wtree.get_object("set_irq_attributes")
 		pixbuf = self.dialog.render_icon(gtk.STOCK_PREFERENCES,
 						 gtk.IconSize.SMALL_TOOLBAR)
 		self.dialog.set_icon(pixbuf)
-		# event_handlers = { "on_irq_affinity_text_changed" : self.on_irq_affinity_text_changed,
-				   # "on_sched_policy_combo_changed": self.on_sched_policy_combo_changed }
-		# self.window.connect_signals(event_handlers)
+		event_handlers = { "on_irq_affinity_text_changed" : self.on_irq_affinity_text_changed,
+				   "on_irq_policy_combobox_changed": self.on_sched_policy_combo_changed }
+		self.wtree.connect_signals(event_handlers)
 
 		self.sched_pri = self.wtree.get_object("irq_pri_spinbutton")
 		self.sched_policy = self.wtree.get_object("irq_policy_combobox")
@@ -112,7 +114,7 @@ class irq_druid:
 									self.irqs.nr_cpus))
 				changed = True
 
-		self.dialog.hide()
+		self.dialog.destroy()
 		return changed
 
 class irqview:
@@ -134,7 +136,7 @@ class irqview:
 		self.irqs = irqs
 		self.ps = ps
 		self.treeview = treeview
-		self.gladefile = gladefile
+		self.tuna_glade = gladefile
 		self.has_threaded_irqs = tuna.has_threaded_irqs(ps)
 		if not self.has_threaded_irqs:
 			self.nr_columns = 4
@@ -287,7 +289,7 @@ class irqview:
 		if irq not in self.irqs:
 			return
 
-		dialog = irq_druid(self.irqs, self.ps, irq, self.gladefile)
+		dialog = irq_druid(self.irqs, self.ps, irq, self.tuna_glade)
 		if dialog.run():
 			self.refresh()
 

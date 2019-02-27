@@ -34,17 +34,17 @@ class main_gui:
 			if os.access(tuna_glade, os.F_OK):
 				break
 		self.wtree = gtk.Builder()
-		self.wtree.add_from_file(tuna_glade)
+		self.wtree.add_objects_from_file(tuna_glade, ("mainbig_window","adjustment2"))
 		self.ps = procfs.pidstats()
 		self.irqs = procfs.interrupts()
 		self.window = self.wtree.get_object("mainbig_window")
 
 		self.procview = procview(self.wtree.get_object("processlist"),
 					 self.ps, show_kthreads, show_uthreads,
-					 cpus_filtered, self.wtree)
+					 cpus_filtered, tuna_glade)
 		self.irqview = irqview(self.wtree.get_object("irqlist"),
 				       self.irqs, self.ps, cpus_filtered,
-				       self.wtree)
+				       tuna_glade)
 		self.cpuview = cpuview(self.wtree.get_object("vpaned1"),
 				       self.wtree.get_object("hpaned2"),
 				       self.wtree.get_object("cpuview"),
@@ -65,7 +65,8 @@ class main_gui:
 		self.profileview.setWtree(self.wtree)
 		self.profileview.init_default_file()
 
-		event_handlers = { "on_mainbig_window_delete_event"		: self.on_mainbig_window_destroy_event,
+		event_handlers = { "on_mainbig_window_destroy_event"		: gtk.main_quit,
+					"on_mainbig_window_delete_event"			: gtk.main_quit,
 					"on_processlist_button_press_event"			: self.procview.on_processlist_button_press_event,
 					"on_irqlist_button_press_event"				: self.irqview.on_irqlist_button_press_event,
 					"on_loadProfileButton_clicked"				: self.profileview.on_loadProfileButton_clicked,
@@ -110,9 +111,6 @@ class main_gui:
 		quit.show()
 
 		menu.popup(None, None, None, event_button, event_time)
-
-	def on_mainbig_window_destroy_event(self, obj, event = None):
-		gtk.main_quit()
 
 	def show(self):
 		self.cpuview.refresh()

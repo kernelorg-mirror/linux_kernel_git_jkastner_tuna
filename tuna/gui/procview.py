@@ -18,23 +18,25 @@ class process_druid:
 
 	( PROCESS_COL_PID, PROCESS_COL_NAME ) = list(range(2))
 
-	def __init__(self, ps, pid, pid_info, nr_cpus, wtree):
+	def __init__(self, ps, pid, pid_info, nr_cpus, gladefile):
 		self.ps = ps
 		self.pid = pid
 		self.pid_info = pid_info
 		self.nr_cpus = nr_cpus
-		self.wtree = wtree
+		self.tuna_glade = gladefile
+		self.wtree = gtk.Builder()
+		self.wtree.add_objects_from_file(self.tuna_glade, ("set_process_attributes","adjustment1"))
 		self.dialog = self.wtree.get_object("set_process_attributes")
 		pixbuf = self.dialog.render_icon(gtk.STOCK_PREFERENCES,
 						 gtk.IconSize.SMALL_TOOLBAR)
 		self.dialog.set_icon(pixbuf)
-		# event_handlers = { "on_cmdline_regex_changed" : self.on_cmdline_regex_changed,
-				   #"on_affinity_text_changed" : self.on_affinity_text_changed,
-				   #"on_sched_policy_combo_changed" : self.on_sched_policy_combo_changed,
-				   #"on_command_regex_clicked" : self.on_command_regex_clicked,
-				   #"on_all_these_threads_clicked" : self.on_all_these_threads_clicked,
-				   #"on_just_this_thread_clicked" : self.on_just_this_thread_clicked }
-		# self.window.connect_signals(event_handlers)
+		event_handlers = { "on_cmdline_regex_changed" : self.on_cmdline_regex_changed,
+				   "on_affinity_text_changed" : self.on_affinity_text_changed,
+				   "on_sched_policy_combo_changed" : self.on_sched_policy_combo_changed,
+				   "on_command_regex_clicked" : self.on_command_regex_clicked,
+				   "on_all_these_threads_clicked" : self.on_all_these_threads_clicked,
+				   "on_just_this_thread_clicked" : self.on_just_this_thread_clicked }
+		self.wtree.connect_signals(event_handlers)
 
 		self.sched_pri = self.wtree.get_object("sched_pri_spin")
 		self.sched_policy = self.wtree.get_object("sched_policy_combo")
@@ -168,6 +170,7 @@ class process_druid:
 
 	def run(self):
 		changed = False
+		# import pdb; pdb.set_trace()
 		if self.dialog.run() == gtk.ResponseType.OK:
 			new_policy = int(self.sched_policy.get_active())
 			new_prio = int(self.sched_pri.get_value())
@@ -195,7 +198,7 @@ class process_druid:
 									new_prio,
 									new_affinity)
 
-		self.dialog.hide()
+		self.dialog.destroy()
 		return changed
 
 class procview:
@@ -217,7 +220,7 @@ class procview:
 		self.ps = ps
 		self.treeview = treeview
 		self.nr_cpus = procfs.cpuinfo().nr_cpus
-		self.gladefile = gladefile
+		self.tuna_glade = gladefile
 	
 		self.evlist = None
 		try:
@@ -526,7 +529,7 @@ class procview:
 			pid_info = self.ps[ppid].threads[pid]
 
 		dialog = process_druid(self.ps, pid, pid_info, self.nr_cpus,
-				       self.gladefile)
+				       self.tuna_glade)
 		if dialog.run():
 			self.refresh()
 

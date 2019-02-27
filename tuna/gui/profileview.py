@@ -107,6 +107,7 @@ class profileview:
 		except IOError as e:
 			pass
 		currentFile = self.get_current_tree_selection()
+		print(currentFile)
 		self.config.fileToCache(currentFile)
 		self.updateProfileContent()
 		self.profileDescription.set_text(self.config.description)
@@ -114,7 +115,7 @@ class profileview:
 	def on_SaveButton_clicked(self, widget):
 		try:
 			self.profileContentBuffer = self.profileContent.get_buffer()
-			self.config.cache = self.profileContentBuffer.get_text(self, self.profileContentBuffer.get_start_iter(),self.profileContentBuffer.get_end_iter())
+			self.config.cache = self.profileContentBuffer.get_text(self.profileContentBuffer.get_start_iter(),self.profileContentBuffer.get_end_iter(), False)
 			self.config.cacheToFile(self.config.cacheFileName)
 		except IOError as e:
 			self.show_mbox_warning(_("Cannot write to config file: %s") % (self.config.cacheFileName))
@@ -221,7 +222,8 @@ class profileview:
 	def get_current_tree_selection(self):
 		selection = self.configFileTree.get_selection()
 		tree_model, tree_iter = selection.get_selected()
-		return tree_model.get_value(tree_iter, 0)
+		if tree_iter is not None:
+			return tree_model.get_value(tree_iter, 0)
 
 	def set_current_tree_selection(self, string):
 		cur = self.configFileTree.get_model()
